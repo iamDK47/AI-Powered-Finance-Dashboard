@@ -33,5 +33,29 @@ export interface VolatilityPoint {
 // Correlation matrix: square grid, tickers on both axes.
 export interface CorrelationMatrix {
   tickers: string[];
-  values: number[][]; // values[i][j] = correlation between tickers[i] and tickers[j], range -1 to 1
+  values: (number | null)[][];
+}
+
+export interface AssetMetrics {
+  ticker: string;
+  candle_count: number;
+  return_count: number;
+  return_pct: number | null;
+  hourly_volatility_pct: number | null;
+  annual_volatility_pct: number | null;
+  max_drawdown_pct: number | null;
+  quote_volume: number | null;
+  btc_correlation: number | null;
+  btc_beta: number | null;
+}
+
+export interface ResultsDashboard {
+  period: string;
+  periods: string[];
+  assets: AssetMetrics[];
+  selected: string;
+  months: string[];
+  monthly: { period: string; ticker: string; return_pct: number | null; hourly_volatility_pct: number | null }[];
+  comparison: string[];
+  correlation: (number | null)[][];
 }

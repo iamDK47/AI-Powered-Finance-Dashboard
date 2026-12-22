@@ -12,7 +12,8 @@ interface Props {
 // from a charting library. Diverging scale: negative correlation shades
 // toward red, positive shades toward green, and near-zero stays close to
 // the neutral surface color.
-function cellColor(value: number): string {
+function cellColor(value: number | null): string {
+  if (value === null) return "transparent";
   const alpha = Math.round(Math.abs(value) * 200)
     .toString(16)
     .padStart(2, "0");
@@ -47,11 +48,11 @@ export function CorrelationHeatmap({ matrix }: Props) {
             {values[i].map((value, j) => (
               <div
                 key={`${i}-${j}`}
-                title={`${rowTicker} vs ${tickers[j]}: ${value.toFixed(2)}`}
+                title={`${rowTicker} vs ${tickers[j]}: ${value === null ? "Unavailable" : value.toFixed(2)}`}
                 className="aspect-square flex items-center justify-center text-[11px] text-foreground cursor-default"
                 style={{ backgroundColor: cellColor(value) }}
               >
-                {value.toFixed(2)}
+                {value === null ? "—" : value.toFixed(2)}
               </div>
             ))}
           </div>

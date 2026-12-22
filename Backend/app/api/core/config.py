@@ -17,8 +17,10 @@ class Settings(BaseSettings):
     db_user: str = "postgres"
     db_password: str = ""
     db_sslmode: str = "prefer"
+    results_db_name: str = "Crypto_Analytics_Results"
+    results_database_url: str = ""
 
-    cors_origins: list[str] = ["http://localhost:3000"]
+    cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
 
 
 settings = Settings()
