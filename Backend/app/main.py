@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import analytics, market
+from app.api.routes import analytics, market, results
 from app.api.core.config import settings
 
 app = FastAPI(
@@ -22,6 +22,7 @@ app.add_middleware(
 
 app.include_router(market.router)
 app.include_router(analytics.router)
+app.include_router(results.router)
 
 
 @app.get("/health", tags=["health"])

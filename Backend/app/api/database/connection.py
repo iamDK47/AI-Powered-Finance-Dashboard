@@ -10,6 +10,8 @@ from app.api.core.config import settings
 
 _pool: pool.ThreadedConnectionPool | None = None
 _pool_lock = Lock()
+_results_pool: pool.ThreadedConnectionPool | None = None
+_results_lock = Lock()
 
 
 def _get_pool() -> pool.ThreadedConnectionPool:
@@ -51,3 +53,33 @@ def get_db() -> Generator:
         yield connection
     finally:
         db_pool.putconn(connection)
+
+
+def get_results_db() -> Generator:
+    """Borrow a connection to the compact analytics database."""
+    global _results_pool
+    if _results_pool is None:
+        with _results_lock:
+            if _results_pool is None:
+                try:
+                    if settings.results_database_url:
+                        _results_pool = pool.ThreadedConnectionPool(
+                            1, 5, dsn=settings.results_database_url, connect_timeout=5
+                        )
+                    else:
+                        _results_pool = pool.ThreadedConnectionPool(
+                            1, 5, host=settings.db_host, port=settings.db_port,
+                            dbname=settings.results_db_name, user=settings.db_user,
+                            password=settings.db_password, sslmode=settings.db_sslmode,
+                            connect_timeout=5,
+                        )
+                except PsycopgError:
+                    raise HTTPException(status_code=503, detail="Results database unavailable") from None
+    try:
+        connection = _results_pool.getconn()
+    except (PsycopgError, pool.PoolError):
+        raise HTTPException(status_code=503, detail="Results database unavailable") from None
+    try:
+        yield connection
+    finally:
+        _results_pool.putconn(connection)

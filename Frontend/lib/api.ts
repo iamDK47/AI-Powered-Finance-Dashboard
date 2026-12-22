@@ -1,4 +1,4 @@
-import { CorrelationMatrix, Kline, PctChangePoint, VolatilityPoint } from "@/types";
+import { CorrelationMatrix, Kline, PctChangePoint, ResultsDashboard, VolatilityPoint } from "@/types";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -6,6 +6,12 @@ async function getJson<T>(path: string): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, { cache: "no-store" });
   if (!res.ok) throw new Error(`Request failed (${res.status})`);
   return res.json() as Promise<T>;
+}
+
+export function getResults(period: string, ticker?: string): Promise<ResultsDashboard> {
+  const query = new URLSearchParams({ period });
+  if (ticker) query.set("ticker", ticker);
+  return getJson(`/results/dashboard?${query}`);
 }
 
 export function getKlines(
